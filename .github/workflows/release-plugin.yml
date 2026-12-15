@@ -67,8 +67,8 @@ jobs:
       - name: Build SDK packages from main repo
         working-directory: .centfox-main
         run: |
-          bun install --frozen-lockfile
-          bun x turbo run build --filter=@centfox-org/plugin-sdk --filter=@centfox-org/plugin-vite
+          bun install --frozen-lockfile --ignore-scripts
+          ./node_modules/.bin/turbo run build --filter=@centfox-org/capability-sdk --filter=@centfox-org/plugin-sdk --filter=@centfox-org/plugin-vite --filter=@centfox-org/ui
       - name: Bootstrap plugins repo
         run: node scripts/bootstrap.mjs
       - name: Validate + test

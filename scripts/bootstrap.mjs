@@ -9,8 +9,12 @@ import { rootDir, run } from "./lib/plugins.mjs";
  * 404 on 2026-12-15), so root package.json `overrides` point them at a
  * main-repo checkout in .centfox-main/. This script creates that checkout
  * (symlink to a sibling ../centfox or $CENTFOX_REPO, else a shallow clone),
- * then installs this repo's dependencies. Once the SDK is published, delete
- * the overrides and this script becomes a plain `bun install`.
+ * then installs this repo's dependencies. This is the self-contained route:
+ * no npm registry dependency for @centfox-org/* (CI checks out the main
+ * repo and builds the full SDK chain incl. capability-sdk, then links it
+ * via overrides). Note: bun 1.3.14 regenerates a duplicate lockfile key
+ * for plugin-vite's plugin-sdk dep; bun.lock is hand-deduped so CI can
+ * install --frozen-lockfile — re-dedupe after any non-frozen install.
  *
  * Usage: node scripts/bootstrap.mjs [--build-sdk]
  */
@@ -36,10 +40,10 @@ const distChecks = [
 const missing = distChecks.filter((p) => !existsSync(join(mainDir, p)));
 if (missing.length > 0) {
 	if (process.argv.includes("--build-sdk")) {
-		run("bun", ["install"], mainDir);
+		run("bun", ["install", "--ignore-scripts"], mainDir);
 		run(
-			"bun",
-			["x", "turbo", "run", "build", "--filter=@centfox-org/plugin-sdk", "--filter=@centfox-org/plugin-vite"],
+			"./node_modules/.bin/turbo",
+			["run", "build", "--filter=@centfox-org/capability-sdk", "--filter=@centfox-org/plugin-sdk", "--filter=@centfox-org/plugin-vite", "--filter=@centfox-org/ui"],
 			mainDir,
 		);
 	} else {
@@ -48,5 +52,5 @@ if (missing.length > 0) {
 		process.exit(1);
 	}
 }
-run("bun", ["install"]);
+run("bun", process.env.CI ? ["install", "--frozen-lockfile"] : ["install"]);
 console.log("✓ bootstrap complete — try: bun run list && bun run build model3d-viewer");
