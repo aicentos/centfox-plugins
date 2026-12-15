@@ -1,6 +1,6 @@
 {
 	"name": "@centfox/plugin-model3d-viewer",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"private": true,
 	"type": "module",
 	"description": "Centfox 官方可选插件：3D 模型预览（GLB/GLTF/OBJ/STL/FBX/PLY）",
@@ -61,7 +61,8 @@
 				"thumbnail",
 				"screenshot",
 				"send-to-agent",
-				"view-state"
+				"view-state",
+				"keyboard-shortcuts"
 			]
 		}
 	}

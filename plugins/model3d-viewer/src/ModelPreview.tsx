@@ -9,12 +9,18 @@ import { disposeObject, loadModel, loadThree } from "./loadModel";
 import {
 	type CameraState,
 	cameraStateToCustom,
+	createFrameTimer,
 	describeModelForAgent,
+	detachCanvas,
+	type FrameTimer,
 	fitDistance,
 	formatBytes,
 	formatCount,
+	formatModelSize,
+	isResetViewKey,
 	type ModelInfo,
 	modelFormat,
+	mountCanvasOnce,
 	parseCameraState,
 } from "./model";
 
@@ -28,7 +34,7 @@ interface SceneRefs {
 	grid: THREE.GridHelper;
 	modelRoot: THREE.Group;
 	mixer: THREE.AnimationMixer | null;
-	clock: THREE.Clock;
+	timer: FrameTimer;
 	raf: number;
 	home: CameraState;
 }
@@ -38,6 +44,10 @@ const MAX_BYTES = 256 * 1024 * 1024;
 export default function ModelPreview({ file, host }: PluginFilePreviewProps): JSX.Element {
 	const { t } = useTranslation();
 	const containerRef = useRef<HTMLDivElement | null>(null);
+	// Dedicated canvas host: React renders NO children into this element,
+	// so Three.js appending/removing its canvas can never fight React's
+	// overlay nodes (the 0.1.0 'removeChild' crash). See model.ts.
+	const canvasHostRef = useRef<HTMLDivElement | null>(null);
 	const refs = useRef<SceneRefs | null>(null);
 	const [state, setState] = useState<LoadState>({ status: "loading" });
 	const [wireframe, setWireframe] = useState(false);
@@ -63,9 +73,14 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 	// biome-ignore lint/correctness/useExhaustiveDependencies: t/applyWireframe/host are stable host callbacks; re-running setup on identity change would reload the model
 	useEffect(() => {
 		const container = containerRef.current;
-		if (!container) return;
+		const canvasHost = canvasHostRef.current;
+		if (!container || !canvasHost) return;
 		let cancelled = false;
 		let cleanup: (() => void) | null = null;
+		// Partial teardown, armed as soon as the canvas is mounted so a
+		// failure mid-setup (or unmount before setup finishes) still
+		// detaches the canvas and disposes the renderer exactly once.
+		let teardown: (() => void) | null = null;
 
 		const setup = async () => {
 			setState({ status: "loading" });
@@ -89,7 +104,17 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 			renderer.domElement.style.width = "100%";
 			renderer.domElement.style.height = "100%";
 			renderer.domElement.style.display = "block";
-			container.replaceChildren(renderer.domElement);
+			// Append once into the React-childless host — never replaceChildren
+			// on the React-managed container (it owns the loading/error overlays).
+			mountCanvasOnce(canvasHost, renderer.domElement);
+			let tornDown = false;
+			teardown = () => {
+				if (tornDown) return;
+				tornDown = true;
+				detachCanvas(renderer.domElement);
+				renderer.dispose();
+				renderer.forceContextLoss();
+			};
 
 			const scene = new THREE.Scene();
 			scene.background = new THREE.Color(0x18181b);
@@ -155,7 +180,7 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 				grid,
 				modelRoot,
 				mixer,
-				clock: new THREE.Clock(),
+				timer: createFrameTimer(),
 				raf: 0,
 				home,
 			};
@@ -179,7 +204,7 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 			observer.observe(container);
 			const tick = () => {
 				sceneRefs.raf = requestAnimationFrame(tick);
-				const delta = sceneRefs.clock.getDelta();
+				const delta = sceneRefs.timer.delta();
 				sceneRefs.mixer?.update(delta);
 				controls.update();
 				renderer.render(scene, camera);
@@ -196,14 +221,14 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 				disposeObject(modelRoot);
 				grid.geometry.dispose();
 				(grid.material as THREE.Material).dispose();
-				renderer.dispose();
-				renderer.forceContextLoss();
-				renderer.domElement.remove();
+				// detachCanvas checks parentNode first; teardown is once-only.
+				teardown?.();
 				if (refs.current === sceneRefs) refs.current = null;
 			};
 		};
 
 		setup().catch((error: unknown) => {
+			teardown?.();
 			if (!cancelled) {
 				setState({
 					status: "error",
@@ -213,7 +238,11 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 		});
 		return () => {
 			cancelled = true;
-			cleanup?.();
+			// StrictMode double-mount: the first effect's cleanup may run
+			// before its async setup mounted anything (teardown still null,
+			// and the cancelled setup returns before mounting), or after
+			// full setup (cleanup). Either path detaches at most once.
+			(cleanup ?? teardown)?.();
 		};
 		// reloadNonce: file.watch / manual retry re-runs setup; camera restores
 		// from view-state, so auto-refresh keeps the current viewpoint.
@@ -232,13 +261,25 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 		if (refs.current?.mixer) refs.current.mixer.timeScale = playing ? 1 : 0;
 	}, [playing]);
 
-	const resetView = () => {
+	const resetView = useCallback(() => {
 		const r = refs.current;
 		if (!r) return;
 		r.camera.position.set(...r.home.position);
 		r.controls.target.set(...r.home.target);
 		r.controls.update();
-	};
+	}, []);
+
+	// Keyboard shortcut: R / 0 resets the view (ignored while typing).
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (!isResetViewKey(event)) return;
+			const target = event.target as HTMLElement | null;
+			if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+			resetView();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [resetView]);
 
 	const screenshot = (): string | null => {
 		const r = refs.current;
@@ -314,6 +355,9 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 				<span className="ml-auto text-[11px] text-zinc-400">{t("hint.controls")}</span>
 			</div>
 			<div ref={containerRef} className="relative min-h-0 flex-1">
+				{/* Canvas host: intentionally childless in JSX — Three.js owns
+				    the canvas appended here; overlays below are React siblings. */}
+				<div ref={canvasHostRef} className="absolute inset-0" />
 				{state.status === "loading" ? (
 					<div className="absolute inset-0 flex items-center justify-center text-sm text-zinc-400">
 						{t("state.loading")}
@@ -347,6 +391,9 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 					</span>
 					<span>
 						{t("info.textures")} {formatCount(info.textures)}
+					</span>
+					<span>
+						{t("info.size")} {formatModelSize(info.size)}
 					</span>
 					{info.animations.length > 0 ? (
 						<span>

@@ -46,9 +46,9 @@ git push origin main model3d-viewer-v0.1.0
 
 ## 为什么制品要提交进仓库
 
-`releases/<id>/<id>-<version>.centfoxpkg` 提交到 `main` 后，jsDelivr 与
-raw.githubusercontent 都能直接 serve，客户端双源下载才成立；GitHub Release
-是第三个源。代价是仓库随历史版本增长——体积成为问题时再迁 R2/CDN 并改
+`releases/<id>/<id>-<version>.centfoxpkg` 提交到 `main` 后，jsDelivr、
+raw.githubusercontent 与 GitHub Contents API（`download.githubApi`）都能
+直接 serve，客户端多源下载才成立；GitHub Release 是兜底源。代价是仓库随历史版本增长——体积成为问题时再迁 R2/CDN 并改
 catalog 的 download URL，客户端只认 catalog，不认死地址。
 
 ## 更新与回滚

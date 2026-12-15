@@ -11,7 +11,7 @@ Centfox **官方可选插件** monorepo：按需安装的扩展插件，不增�
 
 | 插件 | 用途 | 格式 | 版本 | 状态 |
 | --- | --- | --- | --- | --- |
-| [`model3d-viewer`](plugins/model3d-viewer/) | 3D 模型预览 | GLB / GLTF / OBJ / STL / FBX / PLY | 0.1.0 | 首个正式插件 |
+| [`model3d-viewer`](plugins/model3d-viewer/) | 3D 模型预览 | GLB / GLTF / OBJ / STL / FBX / PLY | 0.1.1 | 首个正式插件 |
 | `cad-viewer` | CAD 工程图 | — | — | 规划中，未实现 |
 | `psd-viewer` | Photoshop 文件 | — | — | 规划中，未实现 |
 | `sqlite-viewer` | 数据库 | — | — | 规划中，未实现 |
@@ -46,6 +46,7 @@ bun run validate      # 结构校验（清单/版本/i18n/CHANGELOG/catalog 元�
 bun run test model3d-viewer
 bun run build model3d-viewer   # 产出并暂存 releases/model3d-viewer/*.centfoxpkg
 bun run catalog       # 重新生成 catalog.json
+bun run acceptance    # 本地模拟安装/升级/回滚/卸载/重装 + GLB 匹配验收
 ```
 
 新建插件：

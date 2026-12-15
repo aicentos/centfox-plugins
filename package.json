@@ -19,6 +19,7 @@
 		"package": "node scripts/package-plugin.mjs",
 		"catalog": "node scripts/generate-catalog.mjs",
 		"catalog:check": "node scripts/generate-catalog.mjs --check",
+		"acceptance": "node scripts/acceptance-simulate.mjs",
 		"release:prepare": "node scripts/release.mjs",
 		"new-plugin": "node scripts/new-plugin.mjs",
 		"check": "node scripts/validate.mjs && node scripts/generate-catalog.mjs --check"

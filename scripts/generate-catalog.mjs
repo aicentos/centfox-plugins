@@ -15,8 +15,9 @@ import {
  * Generate catalog.json — the plugin index clients fetch from dual sources:
  *   1. https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/catalog.json
  *   2. https://raw.githubusercontent.com/aicentos/centfox-plugins/main/catalog.json
- * Package downloads are dual-source too (jsDelivr + raw from releases/ on
- * main) plus the GitHub Release asset. History is preserved: versions already
+ * Package downloads are multi-source too (jsDelivr + raw + GitHub Contents
+ * API from releases/ on main) plus the GitHub Release asset. History is
+ * preserved: versions already
  * in catalog.json are kept, so clients can check updates and roll back.
  *
  * Usage:
@@ -47,6 +48,7 @@ function versionEntry(id, version, prevEntry) {
 			release: `https://github.com/${REPO}/releases/download/${tag}/${pkgName}`,
 			jsdelivr: `https://cdn.jsdelivr.net/gh/${REPO}@main/releases/${id}/${pkgName}`,
 			raw: `https://raw.githubusercontent.com/${REPO}/main/releases/${id}/${pkgName}`,
+			githubApi: `https://api.github.com/repos/${REPO}/contents/releases/${id}/${pkgName}?ref=main`,
 		},
 		sha256: existsSync(staged) ? sha256File(staged) : (prevEntry?.sha256 ?? null),
 		size: existsSync(staged) ? fileSize(staged) : (prevEntry?.size ?? null),
@@ -96,9 +98,9 @@ const catalog = {
 	schemaVersion: 1,
 	name: "centfox-plugins",
 	description:
-		"Centfox 官方可选插件索引。客户端按 sources 顺序双源获取 catalog 与插件包，校验 sha256 后安装；versions 含历史版本，可回滚。",
+		"Centfox 官方可选插件索引。客户端按 sources 顺序多源获取 catalog 与插件包（jsdelivr/raw/githubApi/release），校验 sha256 后安装；versions 含历史版本，可回滚。",
 	updatedAt: previous.updatedAt ?? today,
-	sources: { catalog: CATALOG_SOURCES, packageOrder: ["jsdelivr", "raw", "release"] },
+	sources: { catalog: CATALOG_SOURCES, packageOrder: ["jsdelivr", "raw", "githubApi", "release"] },
 	plugins,
 };
 
