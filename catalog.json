@@ -71,8 +71,8 @@
 			"latest": {
 				"version": "0.1.2",
 				"tag": "model3d-viewer-v0.1.2",
-				"status": "pending-release",
-				"releasedAt": null,
+				"status": "released",
+				"releasedAt": "2026-12-15",
 				"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/model3d-viewer-v0.1.2",
 				"download": {
 					"release": "https://github.com/aicentos/centfox-plugins/releases/download/model3d-viewer-v0.1.2/model3d-viewer-0.1.2.centfoxpkg",
@@ -87,8 +87,8 @@
 				{
 					"version": "0.1.2",
 					"tag": "model3d-viewer-v0.1.2",
-					"status": "pending-release",
-					"releasedAt": null,
+					"status": "released",
+					"releasedAt": "2026-12-15",
 					"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/model3d-viewer-v0.1.2",
 					"download": {
 						"release": "https://github.com/aicentos/centfox-plugins/releases/download/model3d-viewer-v0.1.2/model3d-viewer-0.1.2.centfoxpkg",
