@@ -1,0 +1,6 @@
+{
+	"plugin.name": "__PLUGIN_NAME__",
+	"plugin.description": "预览 __EXTENSIONS_CSV__ 文件。",
+	"error.read": "无法预览此文件",
+	"state.loading": "加载中…"
+}

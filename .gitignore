@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+artifacts/
+.centfox-main
+*.log
+.DS_Store
+# releases/ 下的 .centfoxpkg 是 catalog 双源下载的正式制品，必须提交，不要忽略
+!releases/**/*.centfoxpkg

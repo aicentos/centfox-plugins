@@ -1,0 +1,21 @@
+{
+	"author": "Centfox",
+	"defaultLocale": "zh",
+	"description": "%plugin.description%",
+	"entry": "dist/mf-manifest.json",
+	"icon": "icon.png",
+	"id": "__PLUGIN_ID__",
+	"moduleFederation": {
+		"expose": "./plugin",
+		"remoteName": "__REMOTE_NAME__"
+	},
+	"name": "%plugin.name%",
+	"permissions": [
+		"ui.slot.file-preview"
+	],
+	"pluginApiVersion": "^2.0.0",
+	"styles": [
+		"dist/style.css"
+	],
+	"version": "0.1.0"
+}

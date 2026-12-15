@@ -1,0 +1,5 @@
+Centfox Plugins
+Copyright the Centfox contributors.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Individual plugins may bundle third-party dependencies under their own licenses;
+see each plugin's package.json and README.

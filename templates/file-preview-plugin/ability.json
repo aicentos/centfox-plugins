@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"type": "plugin",
+	"slug": "__PLUGIN_ID__",
+	"version": "0.1.0",
+	"detail": {
+		"blocks": [
+			{
+				"type": "feature-grid",
+				"title": "__PLUGIN_NAME__",
+				"items": [
+					{
+						"title": "文件预览",
+						"description": "在统一文件预览中打开 __EXTENSIONS_CSV__ 文件。",
+						"icon": "solar:file-linear"
+					}
+				]
+			}
+		]
+	}
+}

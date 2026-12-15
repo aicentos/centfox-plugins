@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    name: Detect changed plugins
+    runs-on: ubuntu-latest
+    outputs:
+      plugins: ${{ steps.changed.outputs.plugins }}
+      any: ${{ steps.changed.outputs.any }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - id: changed
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          node scripts/changed-plugins.mjs --base "$BASE" --github-output --json
+
+  plugin:
+    name: ${{ matrix.plugin }}
+    needs: detect
+    if: needs.detect.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.detect.outputs.plugins) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Checkout Centfox main repo (SDK source, until published to npm)
+        uses: actions/checkout@v7
+        with:
+          repository: aicentos/centfox
+          ref: centfox
+          path: .centfox-main
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: Cache bun installs
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock', '.centfox-main/bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - name: Build SDK packages from main repo
+        working-directory: .centfox-main
+        run: |
+          bun install --frozen-lockfile
+          bun x turbo run build --filter=@centfox-org/plugin-sdk --filter=@centfox-org/plugin-vite
+      - name: Bootstrap plugins repo
+        run: node scripts/bootstrap.mjs
+      - name: Validate
+        run: node scripts/validate.mjs ${{ matrix.plugin }}
+      - name: Typecheck + unit tests
+        run: node scripts/test-plugin.mjs --shared ${{ matrix.plugin }}
+      - name: Build + package
+        run: node scripts/package-plugin.mjs ${{ matrix.plugin }}
+      - name: Catalog up to date
+        run: node scripts/generate-catalog.mjs --check

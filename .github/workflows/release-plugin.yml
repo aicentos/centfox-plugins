@@ -1,0 +1,121 @@
+name: Release plugin
+
+# Per-plugin independent release:
+#   git tag model3d-viewer-v0.1.0 && git push origin main model3d-viewer-v0.1.0
+# or run manually with a plugin id (version comes from plugin.json).
+on:
+  push:
+    tags:
+      - "*-v*.*.*"
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin id (e.g. model3d-viewer)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.plugin }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ inputs.plugin || github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Resolve plugin and version
+        id: meta
+        run: |
+          if [ -n "${{ inputs.plugin }}" ]; then
+            ID="${{ inputs.plugin }}"
+            VERSION="$(node -p "require('./plugins/$ID/plugin.json').version")"
+          else
+            TAG="${{ github.ref_name }}"
+            VERSION="${TAG##*-v}"
+            ID="${TAG%-v$VERSION}"
+          fi
+          MANIFEST_VERSION="$(node -p "require('./plugins/$ID/plugin.json').version")"
+          if [ "$VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "tag version $VERSION != plugin.json version $MANIFEST_VERSION" >&2
+            exit 1
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$ID-v$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Checkout Centfox main repo (SDK source, until published to npm)
+        uses: actions/checkout@v7
+        with:
+          repository: aicentos/centfox
+          ref: centfox
+          path: .centfox-main
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: Cache bun installs
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock', '.centfox-main/bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - name: Build SDK packages from main repo
+        working-directory: .centfox-main
+        run: |
+          bun install --frozen-lockfile
+          bun x turbo run build --filter=@centfox-org/plugin-sdk --filter=@centfox-org/plugin-vite
+      - name: Bootstrap plugins repo
+        run: node scripts/bootstrap.mjs
+      - name: Validate + test
+        run: |
+          node scripts/validate.mjs ${{ steps.meta.outputs.id }}
+          node scripts/test-plugin.mjs --shared ${{ steps.meta.outputs.id }}
+      - name: Build + package
+        run: node scripts/package-plugin.mjs ${{ steps.meta.outputs.id }}
+      - name: Checksum + release notes
+        id: artifact
+        run: |
+          ID="${{ steps.meta.outputs.id }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          PKG="releases/$ID/$ID-$VERSION.centfoxpkg"
+          sha256sum "$PKG" | tee "$PKG.sha256"
+          node --input-type=module -e "
+            import { changelogSection, pluginDir } from './scripts/lib/plugins.mjs';
+            import { writeFileSync } from 'node:fs';
+            const notes = changelogSection(pluginDir('$ID'), '$VERSION');
+            if (!notes) { console.error('CHANGELOG section missing'); process.exit(1); }
+            writeFileSync('release-notes.md', notes + '\n');
+          "
+          echo "pkg=$PKG" >> "$GITHUB_OUTPUT"
+      - name: Regenerate catalog (mark released)
+        run: node scripts/generate-catalog.mjs --release ${{ steps.meta.outputs.id }}
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          PKG="${{ steps.artifact.outputs.pkg }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$PKG" "$PKG.sha256" --clobber
+          else
+            gh release create "$TAG" "$PKG" "$PKG.sha256" \
+              --title "${{ steps.meta.outputs.id }} v${{ steps.meta.outputs.version }}" \
+              --notes-file release-notes.md \
+              --target main
+          fi
+      - name: Commit catalog + staged package back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json releases/
+          if git diff --cached --quiet; then
+            echo "catalog/releases already up to date"
+          else
+            git commit -m "release(${{ steps.meta.outputs.id }}): v${{ steps.meta.outputs.version }} catalog + package [skip ci]"
+            git push origin main
+          fi
