@@ -27,7 +27,7 @@
 				"en": "Preview GLB/GLTF/OBJ/STL/FBX/PLY models with orbit/zoom/pan, wireframe/grid toggles, animation playback, screenshots and send-to-Agent."
 			},
 			"category": "file-preview",
-			"version": "0.1.1",
+			"version": "0.1.2",
 			"pluginApiVersion": "^2.0.0",
 			"permissions": [
 				"ui.slot.file-preview"
@@ -69,21 +69,36 @@
 			"source": "https://github.com/aicentos/centfox-plugins/tree/main/plugins/model3d-viewer",
 			"changelog": "https://github.com/aicentos/centfox-plugins/blob/main/plugins/model3d-viewer/CHANGELOG.md",
 			"latest": {
-				"version": "0.1.1",
-				"tag": "model3d-viewer-v0.1.1",
-				"status": "released",
-				"releasedAt": "2026-12-15",
-				"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/model3d-viewer-v0.1.1",
+				"version": "0.1.2",
+				"tag": "model3d-viewer-v0.1.2",
+				"status": "pending-release",
+				"releasedAt": null,
+				"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/model3d-viewer-v0.1.2",
 				"download": {
-					"release": "https://github.com/aicentos/centfox-plugins/releases/download/model3d-viewer-v0.1.1/model3d-viewer-0.1.1.centfoxpkg",
-					"jsdelivr": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/releases/model3d-viewer/model3d-viewer-0.1.1.centfoxpkg",
-					"raw": "https://raw.githubusercontent.com/aicentos/centfox-plugins/main/releases/model3d-viewer/model3d-viewer-0.1.1.centfoxpkg",
-					"githubApi": "https://api.github.com/repos/aicentos/centfox-plugins/contents/releases/model3d-viewer/model3d-viewer-0.1.1.centfoxpkg?ref=main"
+					"release": "https://github.com/aicentos/centfox-plugins/releases/download/model3d-viewer-v0.1.2/model3d-viewer-0.1.2.centfoxpkg",
+					"jsdelivr": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/releases/model3d-viewer/model3d-viewer-0.1.2.centfoxpkg",
+					"raw": "https://raw.githubusercontent.com/aicentos/centfox-plugins/main/releases/model3d-viewer/model3d-viewer-0.1.2.centfoxpkg",
+					"githubApi": "https://api.github.com/repos/aicentos/centfox-plugins/contents/releases/model3d-viewer/model3d-viewer-0.1.2.centfoxpkg?ref=main"
 				},
-				"sha256": "2c1f4480ddf6c9ba3701c232e63edb8bbe39e52519931958d8748c3aca884f86",
-				"size": 999584
+				"sha256": "a041d5952401109579958416a5aa1cd300fc1c2d76598737fea26cf491ac894c",
+				"size": 1010230
 			},
 			"versions": [
+				{
+					"version": "0.1.2",
+					"tag": "model3d-viewer-v0.1.2",
+					"status": "pending-release",
+					"releasedAt": null,
+					"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/model3d-viewer-v0.1.2",
+					"download": {
+						"release": "https://github.com/aicentos/centfox-plugins/releases/download/model3d-viewer-v0.1.2/model3d-viewer-0.1.2.centfoxpkg",
+						"jsdelivr": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/releases/model3d-viewer/model3d-viewer-0.1.2.centfoxpkg",
+						"raw": "https://raw.githubusercontent.com/aicentos/centfox-plugins/main/releases/model3d-viewer/model3d-viewer-0.1.2.centfoxpkg",
+						"githubApi": "https://api.github.com/repos/aicentos/centfox-plugins/contents/releases/model3d-viewer/model3d-viewer-0.1.2.centfoxpkg?ref=main"
+					},
+					"sha256": "a041d5952401109579958416a5aa1cd300fc1c2d76598737fea26cf491ac894c",
+					"size": 1010230
+				},
 				{
 					"version": "0.1.1",
 					"tag": "model3d-viewer-v0.1.1",

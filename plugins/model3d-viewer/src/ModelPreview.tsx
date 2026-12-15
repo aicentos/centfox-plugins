@@ -27,6 +27,7 @@ import {
 type LoadState = { status: "loading" } | { status: "error"; message: string } | { status: "loaded"; info: ModelInfo };
 
 interface SceneRefs {
+	three: typeof THREE;
 	renderer: THREE.WebGLRenderer;
 	scene: THREE.Scene;
 	camera: THREE.PerspectiveCamera;
@@ -40,6 +41,43 @@ interface SceneRefs {
 }
 
 const MAX_BYTES = 256 * 1024 * 1024;
+
+/** Host theme: html.dark class wins, else --background luminance. */
+function detectDark(): boolean {
+	const root = document.documentElement;
+	if (root.classList.contains("dark")) return true;
+	if (root.classList.contains("light")) return false;
+	const bg = getComputedStyle(root).getPropertyValue("--background").trim();
+	const m = bg.match(/(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)%[\s,]+(\d+(?:\.\d+)?)%/);
+	if (m) return Number(m[3]) < 50;
+	const hex = bg.match(/^#([0-9a-f]{6})$/i);
+	if (hex) {
+		const n = parseInt(hex[1], 16);
+		return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 < 0.5;
+	}
+	return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+}
+
+const ICONS: Record<string, string> = {
+	reset: "M3 12a9 9 0 1 0 3-6.7L3 8",
+	resetHead: "M3 3v5h5",
+	wireframe: "M12 2.7 21 7.5v9L12 21.3 3 16.5v-9L12 2.7ZM3 7.5l9 4.8 9-4.8M12 12.3v9",
+	grid: "M3 9h18M3 15h18M9 3v18M15 3v18M3 3h18v18H3z",
+	play: "m6 4 14 8-14 8z",
+	pause: "M7 4h3v16H7zM14 4h3v16h-3z",
+	camera: "M4 8h3l2-3h6l2 3h3v11H4z",
+	cameraLens: "",
+	send: "m21 3-9.5 9.5M21 3l-6.8 18-2.7-7.5L4 10.8z",
+};
+function Icon({ name }: { name: string }): JSX.Element {
+	return (
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+			<path d={ICONS[name]} />
+			{name === "reset" ? <path d={ICONS.resetHead} /> : null}
+			{name === "camera" ? <circle cx="12" cy="13" r="3.2" /> : null}
+		</svg>
+	);
+}
 
 export default function ModelPreview({ file, host }: PluginFilePreviewProps): JSX.Element {
 	const { t } = useTranslation();
@@ -58,6 +96,19 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 	const [reloadNonce, setReloadNonce] = useState(0);
 	const wireframeRef = useRef(false);
 	wireframeRef.current = wireframe;
+	const [dark, setDark] = useState(false);
+	const darkRef = useRef(false);
+	useEffect(() => {
+		const update = () => {
+			const d = detectDark();
+			darkRef.current = d;
+			setDark(d);
+		};
+		update();
+		const observer = new MutationObserver(update);
+		observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+		return () => observer.disconnect();
+	}, []);
 
 	const applyWireframe = useCallback((root: THREE.Object3D, on: boolean) => {
 		root.traverse((node) => {
@@ -99,7 +150,12 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 				return;
 			}
 
-			const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+			const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+			renderer.setClearColor(0x000000, 0);
+			renderer.shadowMap.enabled = true;
+			renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+			renderer.toneMapping = THREE.ACESFilmicToneMapping;
+			renderer.toneMappingExposure = 1.06;
 			renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 			renderer.domElement.style.width = "100%";
 			renderer.domElement.style.height = "100%";
@@ -117,15 +173,27 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 			};
 
 			const scene = new THREE.Scene();
-			scene.background = new THREE.Color(0x18181b);
+			// Transparent canvas: the CSS theme gradient is the backdrop.
 			const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 100000);
-			scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
-			const key = new THREE.DirectionalLight(0xffffff, 2.2);
-			key.position.set(5, 8, 6);
+			scene.add(new THREE.HemisphereLight(0xffffff, 0x8a93a6, 0.95));
+			const key = new THREE.DirectionalLight(0xfff2e2, 2.4);
+			key.position.set(loaded.radius * 1.6, loaded.radius * 2.4, loaded.radius * 1.8);
+			key.castShadow = true;
+			key.shadow.mapSize.set(2048, 2048);
+			key.shadow.camera.left = -loaded.radius * 1.6;
+			key.shadow.camera.right = loaded.radius * 1.6;
+			key.shadow.camera.top = loaded.radius * 1.6;
+			key.shadow.camera.bottom = -loaded.radius * 1.6;
+			key.shadow.camera.far = loaded.radius * 8;
+			key.shadow.bias = -0.0004;
+			key.shadow.radius = 6;
 			scene.add(key);
-			const fill = new THREE.DirectionalLight(0xbfd4ff, 0.7);
-			fill.position.set(-6, 3, -5);
+			const fill = new THREE.DirectionalLight(0xbfd4ff, 0.65);
+			fill.position.set(-loaded.radius * 2, loaded.radius, -loaded.radius * 1.4);
 			scene.add(fill);
+			const rim = new THREE.DirectionalLight(0xffd9b0, 0.9);
+			rim.position.set(-loaded.radius, loaded.radius * 1.6, -loaded.radius * 2.4);
+			scene.add(rim);
 
 			// Auto-center: shift model so its bbox center sits at origin, rest on grid.
 			const modelRoot = new THREE.Group();
@@ -133,8 +201,33 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 			modelRoot.add(loaded.object);
 			scene.add(modelRoot);
 
-			const grid = new THREE.GridHelper(loaded.radius * 4, 20, 0x52525b, 0x3f3f46);
-			grid.position.y = -loaded.info.size.y / 2;
+			loaded.object.traverse((node) => {
+				const mesh = node as THREE.Mesh;
+				if (mesh.isMesh) {
+					mesh.castShadow = true;
+					mesh.receiveShadow = true;
+				}
+			});
+			const groundY = -loaded.info.size.y / 2;
+			const ground = new THREE.Mesh(
+				new THREE.PlaneGeometry(loaded.radius * 8, loaded.radius * 8),
+				new THREE.ShadowMaterial({ opacity: darkRef.current ? 0.34 : 0.2 }),
+			);
+			ground.rotation.x = -Math.PI / 2;
+			ground.position.y = groundY;
+			ground.receiveShadow = true;
+			scene.add(ground);
+			const grid = new THREE.GridHelper(
+				loaded.radius * 6,
+				60,
+				darkRef.current ? 0x8b8b96 : 0x9a9aa5,
+				darkRef.current ? 0x55555f : 0xc4c4cc,
+			);
+			const gridMat = grid.material as THREE.Material;
+			gridMat.transparent = true;
+			gridMat.opacity = darkRef.current ? 0.32 : 0.4;
+			gridMat.depthWrite = false;
+			grid.position.y = groundY + loaded.radius * 0.001;
 			scene.add(grid);
 
 			const controls = new Controls(camera, renderer.domElement);
@@ -173,6 +266,7 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 			}
 
 			const sceneRefs: SceneRefs = {
+				three: THREE,
 				renderer,
 				scene,
 				camera,
@@ -221,6 +315,8 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 				disposeObject(modelRoot);
 				grid.geometry.dispose();
 				(grid.material as THREE.Material).dispose();
+				ground.geometry.dispose();
+				(ground.material as THREE.Material).dispose();
 				// detachCanvas checks parentNode first; teardown is once-only.
 				teardown?.();
 				if (refs.current === sceneRefs) refs.current = null;
@@ -284,8 +380,11 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 	const screenshot = (): string | null => {
 		const r = refs.current;
 		if (!r) return null;
+		r.scene.background = new r.three.Color(darkRef.current ? 0x17171a : 0xf4f4f5);
 		r.renderer.render(r.scene, r.camera);
-		return r.renderer.domElement.toDataURL("image/png");
+		const url = r.renderer.domElement.toDataURL("image/png");
+		r.scene.background = null;
+		return url;
 	};
 
 	const downloadScreenshot = () => {
@@ -317,90 +416,94 @@ export default function ModelPreview({ file, host }: PluginFilePreviewProps): JS
 	};
 
 	const info = state.status === "loaded" ? state.info : null;
+	const tool = (active: boolean) => ({ "data-active": active || undefined });
 	return (
-		<div className="flex h-full min-h-0 flex-col bg-[#18181b] text-zinc-100">
-			<div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 py-2">
-				<Button size="sm" variant="ghost" onClick={resetView} disabled={!info}>
-					{t("action.resetView")}
-				</Button>
-				<Button
-					size="sm"
-					variant={wireframe ? "secondary" : "ghost"}
-					onClick={() => setWireframe((v) => !v)}
-					disabled={!info}
-				>
-					{t("action.wireframe")}
-				</Button>
-				<Button
-					size="sm"
-					variant={showGrid ? "secondary" : "ghost"}
-					onClick={() => setShowGrid((v) => !v)}
-					disabled={!info}
-				>
-					{t("action.grid")}
-				</Button>
-				{hasAnimation ? (
-					<Button size="sm" variant="ghost" onClick={() => setPlaying((v) => !v)}>
-						{playing ? t("action.pause") : t("action.play")}
-					</Button>
-				) : null}
-				<Button size="sm" variant="ghost" onClick={downloadScreenshot} disabled={!info}>
-					{t("action.screenshot")}
-				</Button>
-				{host?.sendToAgent ? (
-					<Button size="sm" variant="ghost" onClick={() => void sendToAgent()} disabled={!info}>
-						{sent ? t("action.sent") : t("action.sendToAgent")}
-					</Button>
-				) : null}
-				<span className="ml-auto text-[11px] text-zinc-400">{t("hint.controls")}</span>
-			</div>
-			<div ref={containerRef} className="relative min-h-0 flex-1">
+		<div className="m3d-root" data-dark={dark || undefined}>
+			<div ref={containerRef} className="m3d-stage">
 				{/* Canvas host: intentionally childless in JSX — Three.js owns
 				    the canvas appended here; overlays below are React siblings. */}
-				<div ref={canvasHostRef} className="absolute inset-0" />
-				{state.status === "loading" ? (
-					<div className="absolute inset-0 flex items-center justify-center text-sm text-zinc-400">
-						{t("state.loading")}
-					</div>
+				<div ref={canvasHostRef} className="m3d-canvas-host" />
+			</div>
+			<div className="m3d-toolbar m3d-glass m3d-fade-in">
+				<button type="button" className="m3d-tool" onClick={resetView} disabled={!info} title={t("action.resetView")}>
+					<Icon name="reset" />
+					{t("action.resetView")}
+				</button>
+				<span className="m3d-tool-sep" />
+				<button type="button" className="m3d-tool" {...tool(wireframe)} onClick={() => setWireframe((v) => !v)} disabled={!info}>
+					<Icon name="wireframe" />
+					{t("action.wireframe")}
+				</button>
+				<button type="button" className="m3d-tool" {...tool(showGrid)} onClick={() => setShowGrid((v) => !v)} disabled={!info}>
+					<Icon name="grid" />
+					{t("action.grid")}
+				</button>
+				{hasAnimation ? (
+					<button type="button" className="m3d-tool" {...tool(playing)} onClick={() => setPlaying((v) => !v)}>
+						<Icon name={playing ? "pause" : "play"} />
+						{playing ? t("action.pause") : t("action.play")}
+					</button>
 				) : null}
-				{state.status === "error" ? (
-					<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
-						<p className="text-sm text-zinc-300">{t("error.read")}</p>
-						<p className="max-w-md text-xs break-all text-zinc-500">{state.message}</p>
+				<span className="m3d-tool-sep" />
+				<button type="button" className="m3d-tool" onClick={downloadScreenshot} disabled={!info}>
+					<Icon name="camera" />
+					{t("action.screenshot")}
+				</button>
+				{host?.sendToAgent ? (
+					<button type="button" className="m3d-tool" onClick={() => void sendToAgent()} disabled={!info}>
+						<Icon name="send" />
+						{sent ? t("action.sent") : t("action.sendToAgent")}
+					</button>
+				) : null}
+			</div>
+			{state.status === "loading" ? (
+				<div className="m3d-center">
+					<div className="m3d-skeleton-cube" />
+					<div className="m3d-skeleton-bar" style={{ width: 180 }} />
+					<div className="m3d-skeleton-bar" style={{ width: 120 }} />
+					<p className="m3d-loading-text">{t("state.loading")}</p>
+				</div>
+			) : null}
+			{state.status === "error" ? (
+				<div className="m3d-center">
+					<div className="m3d-error-card m3d-glass">
+						<p style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>{t("error.read")}</p>
+						<p style={{ fontSize: 12, opacity: 0.6, margin: 0, wordBreak: "break-all" }}>{state.message}</p>
 						<Button size="sm" variant="secondary" onClick={() => setReloadNonce((n) => n + 1)}>
 							{t("action.retry")}
 						</Button>
 					</div>
-				) : null}
-			</div>
-			{info ? (
-				<div className="flex shrink-0 flex-wrap gap-x-4 gap-y-1 border-t border-zinc-800 px-3 py-2 text-[11px] text-zinc-400">
-					<span>{info.format.toUpperCase()}</span>
-					<span>{formatBytes(file.size)}</span>
-					<span>
-						{t("info.meshes")} {formatCount(info.meshes)}
-					</span>
-					<span>
-						{t("info.vertices")} {formatCount(info.vertices)}
-					</span>
-					<span>
-						{t("info.triangles")} {formatCount(info.triangles)}
-					</span>
-					<span>
-						{t("info.materials")} {formatCount(info.materials)}
-					</span>
-					<span>
-						{t("info.textures")} {formatCount(info.textures)}
-					</span>
-					<span>
-						{t("info.size")} {formatModelSize(info.size)}
-					</span>
-					{info.animations.length > 0 ? (
-						<span>
-							{t("info.animations")} {info.animations.join(", ")}
-						</span>
-					) : null}
 				</div>
+			) : null}
+			{info ? (
+				<>
+					<p className="m3d-hint">{t("hint.controls")}</p>
+					<aside className="m3d-info m3d-glass m3d-fade-in">
+						<div className="m3d-info-title">
+							<span className="m3d-info-format">{info.format.toUpperCase()}</span>
+							<span className="m3d-info-size">{formatBytes(file.size)}</span>
+						</div>
+						<dl className="m3d-info-grid">
+							<dt>{t("info.meshes")}</dt>
+							<dd>{formatCount(info.meshes)}</dd>
+							<dt>{t("info.vertices")}</dt>
+							<dd>{formatCount(info.vertices)}</dd>
+							<dt>{t("info.triangles")}</dt>
+							<dd>{formatCount(info.triangles)}</dd>
+							<dt>{t("info.materials")}</dt>
+							<dd>{formatCount(info.materials)}</dd>
+							<dt>{t("info.textures")}</dt>
+							<dd>{formatCount(info.textures)}</dd>
+							<dt>{t("info.size")}</dt>
+							<dd>{formatModelSize(info.size)}</dd>
+						</dl>
+						{info.animations.length > 0 ? (
+							<p className="m3d-info-anim">
+								{t("info.animations")} {info.animations.join(", ")}
+							</p>
+						) : null}
+					</aside>
+				</>
 			) : null}
 		</div>
 	);
