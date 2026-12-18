@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"name": "centfox-plugins",
 	"description": "Centfox 官方可选插件索引。客户端按 sources 顺序多源获取 catalog 与插件包（jsdelivr/raw/githubApi/release），校验 sha256 后安装；versions 含历史版本，可回滚。",
-	"updatedAt": "2026-12-15",
+	"updatedAt": "2026-12-18",
 	"sources": {
 		"catalog": [
 			"https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/catalog.json",
@@ -128,6 +128,143 @@
 					},
 					"sha256": "caa18c7b29080b5b7eb641d8ad5965e7458f7389b9c349ee82068ffd2b06f425",
 					"size": 998533
+				}
+			]
+		},
+		{
+			"id": "psd-viewer",
+			"name": {
+				"zh": "PSD 预览",
+				"en": "PSD Viewer"
+			},
+			"description": {
+				"zh": "预览 Photoshop PSD 文件：合成图（适应窗口/100%）与图层树（组/隐藏/尺寸），本地解析不上传。",
+				"en": "Preview Photoshop PSD files: composite image (fit/100%) and layer tree (groups, hidden, sizes), parsed locally."
+			},
+			"category": "file-preview",
+			"version": "0.1.0",
+			"pluginApiVersion": "^2.0.0",
+			"permissions": [
+				"ui.slot.file-preview"
+			],
+			"capabilities": {
+				"extensions": [
+					"psd"
+				],
+				"mimeTypes": [
+					"image/vnd.adobe.photoshop"
+				],
+				"features": [
+					"composite-image",
+					"layer-tree",
+					"zoom-fit",
+					"zoom-actual",
+					"checkerboard-alpha"
+				]
+			},
+			"icon": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/plugins/psd-viewer/icon.png",
+			"source": "https://github.com/aicentos/centfox-plugins/tree/main/plugins/psd-viewer",
+			"changelog": "https://github.com/aicentos/centfox-plugins/blob/main/plugins/psd-viewer/CHANGELOG.md",
+			"latest": {
+				"version": "0.1.0",
+				"tag": "psd-viewer-v0.1.0",
+				"status": "pending-release",
+				"releasedAt": null,
+				"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/psd-viewer-v0.1.0",
+				"download": {
+					"release": "https://github.com/aicentos/centfox-plugins/releases/download/psd-viewer-v0.1.0/psd-viewer-0.1.0.centfoxpkg",
+					"jsdelivr": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/releases/psd-viewer/psd-viewer-0.1.0.centfoxpkg",
+					"raw": "https://raw.githubusercontent.com/aicentos/centfox-plugins/main/releases/psd-viewer/psd-viewer-0.1.0.centfoxpkg",
+					"githubApi": "https://api.github.com/repos/aicentos/centfox-plugins/contents/releases/psd-viewer/psd-viewer-0.1.0.centfoxpkg?ref=main"
+				},
+				"sha256": "716532f4104eb39d463771d457ca54460ea006d9bed174b2806b21c0d0c23d95",
+				"size": 495612
+			},
+			"versions": [
+				{
+					"version": "0.1.0",
+					"tag": "psd-viewer-v0.1.0",
+					"status": "pending-release",
+					"releasedAt": null,
+					"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/psd-viewer-v0.1.0",
+					"download": {
+						"release": "https://github.com/aicentos/centfox-plugins/releases/download/psd-viewer-v0.1.0/psd-viewer-0.1.0.centfoxpkg",
+						"jsdelivr": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/releases/psd-viewer/psd-viewer-0.1.0.centfoxpkg",
+						"raw": "https://raw.githubusercontent.com/aicentos/centfox-plugins/main/releases/psd-viewer/psd-viewer-0.1.0.centfoxpkg",
+						"githubApi": "https://api.github.com/repos/aicentos/centfox-plugins/contents/releases/psd-viewer/psd-viewer-0.1.0.centfoxpkg?ref=main"
+					},
+					"sha256": "716532f4104eb39d463771d457ca54460ea006d9bed174b2806b21c0d0c23d95",
+					"size": 495612
+				}
+			]
+		},
+		{
+			"id": "sqlite-viewer",
+			"name": {
+				"zh": "SQLite 数据库预览",
+				"en": "SQLite Viewer"
+			},
+			"description": {
+				"zh": "只读预览 SQLite 数据库（sqlite/sqlite3/db）：表/视图列表、数据行（前 200 行）与建表 SQL，本地解析不上传。",
+				"en": "Read-only SQLite preview (sqlite/sqlite3/db): tables/views, rows (first 200) and schema SQL, parsed locally."
+			},
+			"category": "file-preview",
+			"version": "0.1.0",
+			"pluginApiVersion": "^2.0.0",
+			"permissions": [
+				"ui.slot.file-preview"
+			],
+			"capabilities": {
+				"extensions": [
+					"sqlite",
+					"sqlite3",
+					"db"
+				],
+				"mimeTypes": [
+					"application/vnd.sqlite3",
+					"application/x-sqlite3"
+				],
+				"features": [
+					"table-list",
+					"view-list",
+					"row-preview",
+					"schema-sql",
+					"read-only"
+				]
+			},
+			"icon": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/plugins/sqlite-viewer/icon.png",
+			"source": "https://github.com/aicentos/centfox-plugins/tree/main/plugins/sqlite-viewer",
+			"changelog": "https://github.com/aicentos/centfox-plugins/blob/main/plugins/sqlite-viewer/CHANGELOG.md",
+			"latest": {
+				"version": "0.1.0",
+				"tag": "sqlite-viewer-v0.1.0",
+				"status": "pending-release",
+				"releasedAt": null,
+				"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/sqlite-viewer-v0.1.0",
+				"download": {
+					"release": "https://github.com/aicentos/centfox-plugins/releases/download/sqlite-viewer-v0.1.0/sqlite-viewer-0.1.0.centfoxpkg",
+					"jsdelivr": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/releases/sqlite-viewer/sqlite-viewer-0.1.0.centfoxpkg",
+					"raw": "https://raw.githubusercontent.com/aicentos/centfox-plugins/main/releases/sqlite-viewer/sqlite-viewer-0.1.0.centfoxpkg",
+					"githubApi": "https://api.github.com/repos/aicentos/centfox-plugins/contents/releases/sqlite-viewer/sqlite-viewer-0.1.0.centfoxpkg?ref=main"
+				},
+				"sha256": "4917eb8af219d283188634b85c7d384fd69c174bb8602cd259f07f29acfdd42d",
+				"size": 1094528
+			},
+			"versions": [
+				{
+					"version": "0.1.0",
+					"tag": "sqlite-viewer-v0.1.0",
+					"status": "pending-release",
+					"releasedAt": null,
+					"releaseUrl": "https://github.com/aicentos/centfox-plugins/releases/tag/sqlite-viewer-v0.1.0",
+					"download": {
+						"release": "https://github.com/aicentos/centfox-plugins/releases/download/sqlite-viewer-v0.1.0/sqlite-viewer-0.1.0.centfoxpkg",
+						"jsdelivr": "https://cdn.jsdelivr.net/gh/aicentos/centfox-plugins@main/releases/sqlite-viewer/sqlite-viewer-0.1.0.centfoxpkg",
+						"raw": "https://raw.githubusercontent.com/aicentos/centfox-plugins/main/releases/sqlite-viewer/sqlite-viewer-0.1.0.centfoxpkg",
+						"githubApi": "https://api.github.com/repos/aicentos/centfox-plugins/contents/releases/sqlite-viewer/sqlite-viewer-0.1.0.centfoxpkg?ref=main"
+					},
+					"sha256": "4917eb8af219d283188634b85c7d384fd69c174bb8602cd259f07f29acfdd42d",
+					"size": 1094528
 				}
 			]
 		}

@@ -11,8 +11,9 @@ import { REPO, rootDir } from "./lib/plugins.mjs";
  * No network: "downloads" read the same bytes from releases/ that the
  * jsdelivr / raw / githubApi / release URLs would serve from main.
  *
- * Simulates the client flow for model3d-viewer:
- *   install 0.1.0 -> discover update 0.1.1 -> upgrade -> rollback 0.1.0
+ * Simulates the client flow for model3d-viewer (versions derived from
+ * catalog, never hardcoded):
+ *   install oldest -> discover update -> upgrade -> rollback
  *   -> uninstall -> reinstall latest
  * verifying version + sha256 at every step, then builds a minimal valid
  * GLB and checks extension/MIME matching against the catalog plus GLB
@@ -22,8 +23,6 @@ import { REPO, rootDir } from "./lib/plugins.mjs";
  */
 
 const PLUGIN_ID = "model3d-viewer";
-const OLD_VERSION = "0.1.0";
-const NEW_VERSION = "0.1.1";
 
 let step = 0;
 function ok(label) {
@@ -86,10 +85,13 @@ assert.equal(catalog.schemaVersion, 1);
 assert.deepEqual(catalog.sources.packageOrder, ["jsdelivr", "raw", "githubApi", "release"]);
 const plugin = catalog.plugins.find((p) => p.id === PLUGIN_ID);
 assert.ok(plugin, `${PLUGIN_ID} missing from catalog`);
+const NEW_VERSION = plugin.latest.version;
+const OLD_VERSION = plugin.versions[plugin.versions.length - 1].version;
+assert.notEqual(OLD_VERSION, NEW_VERSION, "need at least two versions to simulate upgrade/rollback");
 assert.equal(plugin.version, NEW_VERSION, "catalog plugin.version must be latest");
 assert.equal(plugin.latest.version, NEW_VERSION);
 const byVersion = new Map(plugin.versions.map((v) => [v.version, v]));
-assert.ok(byVersion.has(OLD_VERSION) && byVersion.has(NEW_VERSION), "versions must contain 0.1.0 and 0.1.1");
+assert.ok(byVersion.has(OLD_VERSION) && byVersion.has(NEW_VERSION), "versions must contain oldest and latest");
 const sorted = [...plugin.versions.map((v) => v.version)].sort((a, b) => compareSemver(b, a));
 assert.deepEqual(
 	plugin.versions.map((v) => v.version),
@@ -118,6 +120,22 @@ for (const entry of plugin.versions) {
 	assert.equal(manifest.id, PLUGIN_ID);
 	assert.equal(manifest.version, entry.version, `${entry.version} plugin.json inside package`);
 	ok(`${entry.version}: 四渠道 download 齐全，sha256/size 与 releases 制品一致，包内 plugin.json 版本一致`);
+}
+
+// Every catalog plugin (incl. pending-release) must have a staged package
+// whose sha256/size/manifest match catalog — catalog never recommends a
+// plugin that does not exist.
+for (const entry of catalog.plugins) {
+	const latest = entry.latest;
+	const staged = join(rootDir, "releases", entry.id, `${entry.id}-${latest.version}.centfoxpkg`);
+	assert.ok(existsSync(staged), `${entry.id}: staged package missing`);
+	const bytes = readFileSync(staged);
+	assert.equal(sha256(bytes), latest.sha256, `${entry.id} sha256 vs catalog`);
+	assert.equal(statSync(staged).size, latest.size, `${entry.id} size vs catalog`);
+	const manifest = JSON.parse(zipEntry(bytes, "plugin.json").toString("utf-8"));
+	assert.equal(manifest.id, entry.id);
+	assert.equal(manifest.version, latest.version, `${entry.id} plugin.json inside package`);
+	ok(`${entry.id} ${latest.version} (${latest.status}): 制品存在且 sha256/size/manifest 与 catalog 一致`);
 }
 
 // --- install / upgrade / rollback / uninstall / reinstall -------------------

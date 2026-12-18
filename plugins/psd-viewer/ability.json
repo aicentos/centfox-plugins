@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"type": "plugin",
+	"slug": "psd-viewer",
+	"version": "0.1.0",
+	"detail": {
+		"blocks": [
+			{
+				"type": "feature-grid",
+				"title": "PSD 预览",
+				"items": [
+					{
+						"title": "PSD 预览",
+						"description": "预览 Photoshop PSD 文件：合成图（适应窗口/100%）与图层树（组/隐藏/尺寸），本地解析不上传。",
+						"icon": "solar:file-linear"
+					}
+				]
+			}
+		]
+	}
+}

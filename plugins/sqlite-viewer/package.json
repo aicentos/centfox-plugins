@@ -1,0 +1,53 @@
+{
+	"name": "@centfox/plugin-sqlite-viewer",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vite build",
+		"check": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@centfox-plugins/preview-kit": "workspace:*",
+		"sql.js": "1.17.0"
+	},
+	"devDependencies": {
+		"@centfox-org/capability-sdk": "^0.1.0",
+		"@centfox-org/plugin-sdk": "^0.3.18",
+		"@centfox-org/plugin-vite": "^0.2.4",
+		"@tailwindcss/vite": "^4.1.12",
+		"@types/node": "^22.10.5",
+		"@types/react": "^19.1.1",
+		"@types/react-dom": "^19.1.1",
+		"@types/sql.js": "^1.16.1",
+		"react": "19.1.1",
+		"react-dom": "19.1.1",
+		"tailwindcss": "^4.1.12",
+		"typescript": "^5.9.2",
+		"vite": "^7.1.7",
+		"vitest": "^3.2.4"
+	},
+	"centfox": {
+		"catalog": {
+			"category": "file-preview",
+			"extensions": [
+				"sqlite",
+				"sqlite3",
+				"db"
+			],
+			"mimeTypes": [
+				"application/vnd.sqlite3",
+				"application/x-sqlite3"
+			],
+			"features": [
+				"table-list",
+				"view-list",
+				"row-preview",
+				"schema-sql",
+				"read-only"
+			]
+		}
+	},
+	"description": "Centfox 官方可选插件：SQLite 数据库预览"
+}

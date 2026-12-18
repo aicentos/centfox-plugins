@@ -1,0 +1,49 @@
+{
+	"name": "@centfox/plugin-psd-viewer",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vite build",
+		"check": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@centfox-plugins/preview-kit": "workspace:*",
+		"ag-psd": "34.2.8"
+	},
+	"devDependencies": {
+		"@centfox-org/capability-sdk": "^0.1.0",
+		"@centfox-org/plugin-sdk": "^0.3.18",
+		"@centfox-org/plugin-vite": "^0.2.4",
+		"@tailwindcss/vite": "^4.1.12",
+		"@types/node": "^22.10.5",
+		"@types/react": "^19.1.1",
+		"@types/react-dom": "^19.1.1",
+		"react": "19.1.1",
+		"react-dom": "19.1.1",
+		"tailwindcss": "^4.1.12",
+		"typescript": "^5.9.2",
+		"vite": "^7.1.7",
+		"vitest": "^3.2.4"
+	},
+	"centfox": {
+		"catalog": {
+			"category": "file-preview",
+			"extensions": [
+				"psd"
+			],
+			"mimeTypes": [
+				"image/vnd.adobe.photoshop"
+			],
+			"features": [
+				"composite-image",
+				"layer-tree",
+				"zoom-fit",
+				"zoom-actual",
+				"checkerboard-alpha"
+			]
+		}
+	},
+	"description": "Centfox 官方可选插件：PSD 预览"
+}

@@ -1,0 +1,21 @@
+{
+	"author": "Centfox",
+	"defaultLocale": "zh",
+	"description": "%plugin.description%",
+	"entry": "dist/mf-manifest.json",
+	"icon": "icon.png",
+	"id": "psd-viewer",
+	"moduleFederation": {
+		"expose": "./plugin",
+		"remoteName": "psd_viewer"
+	},
+	"name": "%plugin.name%",
+	"permissions": [
+		"ui.slot.file-preview"
+	],
+	"pluginApiVersion": "^2.0.0",
+	"styles": [
+		"dist/style.css"
+	],
+	"version": "0.1.0"
+}

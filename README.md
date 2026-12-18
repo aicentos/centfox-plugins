@@ -11,12 +11,13 @@ Centfox **官方可选插件** monorepo：按需安装的扩展插件，不增�
 
 | 插件 | 用途 | 格式 | 版本 | 状态 |
 | --- | --- | --- | --- | --- |
-| [`model3d-viewer`](plugins/model3d-viewer/) | 3D 模型预览 | GLB / GLTF / OBJ / STL / FBX / PLY | 0.1.1 | 首个正式插件 |
-| `cad-viewer` | CAD 工程图 | — | — | 规划中，未实现 |
-| `psd-viewer` | Photoshop 文件 | — | — | 规划中，未实现 |
-| `sqlite-viewer` | 数据库 | — | — | 规划中，未实现 |
-| `mindmap-viewer` | 思维导图 | — | — | 规划中，未实现 |
-| `ebook-viewer` | 电子书 | — | — | 规划中，未实现 |
+| [`model3d-viewer`](plugins/model3d-viewer/) | 3D 模型预览 | GLB / GLTF / OBJ / STL / FBX / PLY | 0.1.2 | 已发布 |
+| [`psd-viewer`](plugins/psd-viewer/) | Photoshop 预览（合成图 + 图层树） | PSD | 0.1.0 | 待发布（pending-release） |
+| [`sqlite-viewer`](plugins/sqlite-viewer/) | SQLite 只读预览（表/视图/行/SQL） | SQLite / SQLite3 / DB | 0.1.0 | 待发布（pending-release） |
+| `dxf-viewer` | CAD 工程图（仅 DXF，DWG 专有格式不声明） | — | — | 规划中，未实现 |
+| `mindmap-viewer` | 思维导图（mm/opml/xmind） | — | — | 规划中，未实现 |
+| `parquet-viewer` | 数据文件 | — | — | 规划中，未实现 |
+| `archive-viewer` | 压缩包（tar/tgz/gz；zip 已预装） | — | — | 规划中，未实现 |
 
 规划中 = 只有路线图、没有实现，**不会**出现在 `catalog.json` 里，
 客户端也不会推荐安装不存在的插件。已实现插件的权威索引是
@@ -27,7 +28,9 @@ Centfox **官方可选插件** monorepo：按需安装的扩展插件，不增�
 ```text
 centfox-plugins/
 ├── plugins/            # 官方可选插件（每插件独立版本 / CHANGELOG / 发布 tag）
-│   └── model3d-viewer/
+│   ├── model3d-viewer/
+│   ├── psd-viewer/
+│   └── sqlite-viewer/
 ├── shared/             # 插件共享代码（preview-kit 纯逻辑工具）
 ├── templates/          # 新插件模板（bun run new-plugin 生成）
 ├── scripts/            # 校验 / 变更识别 / 构建打包 / catalog 生成 / 发布准备
@@ -68,6 +71,7 @@ bun run new-plugin cad-viewer --name "CAD 图纸预览" --extensions dwg,dxf
 - [docs/development.md](docs/development.md) — 本地开发、SDK 链接、插件规范
 - [docs/releasing.md](docs/releasing.md) — 版本、tag、发布与回滚
 - [docs/catalog.md](docs/catalog.md) — catalog 结构与客户端接入约定
+- [docs/audit-2026-12-18.md](docs/audit-2026-12-18.md) — 对照上游 presets/marketplace 的缺口审计
 
 插件合同（清单字段、槽位、权限）以主仓库 `docs/plugin/` 手册为准，
 随 `@centfox-org/plugin-sdk` 分发；本仓库文档不维护合同副本。

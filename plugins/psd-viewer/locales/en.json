@@ -1,0 +1,6 @@
+{
+	"plugin.name": "PSD Viewer",
+	"plugin.description": "Preview Photoshop PSD files: composite image (fit/100%) and layer tree (groups, hidden, sizes), parsed locally.",
+	"error.read": "Cannot preview this file",
+	"state.loading": "Loading…"
+}

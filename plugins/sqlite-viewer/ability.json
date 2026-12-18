@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"type": "plugin",
+	"slug": "sqlite-viewer",
+	"version": "0.1.0",
+	"detail": {
+		"blocks": [
+			{
+				"type": "feature-grid",
+				"title": "SQLite 数据库预览",
+				"items": [
+					{
+						"title": "SQLite 数据库预览",
+						"description": "只读预览 SQLite 数据库（sqlite/sqlite3/db）：表/视图列表、数据行（前 200 行）与建表 SQL，本地解析不上传。",
+						"icon": "solar:file-linear"
+					}
+				]
+			}
+		]
+	}
+}

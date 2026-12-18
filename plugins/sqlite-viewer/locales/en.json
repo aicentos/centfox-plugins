@@ -1,0 +1,6 @@
+{
+	"plugin.name": "SQLite Viewer",
+	"plugin.description": "Read-only SQLite preview (sqlite/sqlite3/db): tables/views, rows (first 200) and schema SQL, parsed locally.",
+	"error.read": "Cannot preview this file",
+	"state.loading": "Loading…"
+}

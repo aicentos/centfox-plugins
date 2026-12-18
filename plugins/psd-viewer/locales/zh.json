@@ -1,0 +1,6 @@
+{
+	"plugin.name": "PSD 预览",
+	"plugin.description": "预览 Photoshop PSD 文件：合成图（适应窗口/100%）与图层树（组/隐藏/尺寸），本地解析不上传。",
+	"error.read": "无法预览此文件",
+	"state.loading": "加载中…"
+}
